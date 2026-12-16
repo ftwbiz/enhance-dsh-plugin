@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Enhance captions — client plugin for DeepSeek Harness.
+// Renders the caption overlay and uses the system speech synthesizer. No network calls.
 window.__ModuleLoader__.load({
   id: '@local/enhance-voice',
   factory(require) {

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/ftwbiz/enhance-dsh-plugin/security/advisories/new
+    about: Please report security issues privately, not in a public issue.
+  - name: Follow @ftwbiz on X
+    url: https://x.com/ftwbiz
+    about: Updates, demos, and release notes.

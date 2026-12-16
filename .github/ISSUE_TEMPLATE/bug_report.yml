@@ -1,0 +1,61 @@
+name: Bug report
+description: Something in the caption, voice, or toggle is not working.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include secrets, tokens, or private chat content in this report.
+        Security issues must go through [private vulnerability reporting](https://github.com/ftwbiz/enhance-dsh-plugin/security/advisories/new).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect and what did you see instead?
+      placeholder: "The caption stayed on the wrong word..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a session
+        2. Send a reply
+        3. Press Next
+    validations:
+      required: true
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DeepSeek Harness version
+      placeholder: "0.2.2-rc.5"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "macOS 15.5, Windows 11, Ubuntu 24.04..."
+    validations:
+      required: true
+  - type: input
+    id: voice
+    attributes:
+      label: Voice
+      description: The voice selected in the caption header, or "default".
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or logs
+      description: Drag images here. Remove any private text first.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues first.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true

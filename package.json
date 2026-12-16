@@ -1,8 +1,35 @@
 {
   "name": "@local/enhance-voice",
-  "version": "1.7.1",
-  "type": "module",
+  "version": "1.7.2",
   "description": "Big centered captions and voice for every DeepSeek Harness reply. By @ftwbiz on X.",
+  "license": "MIT",
+  "author": "ftwbiz (https://x.com/ftwbiz)",
+  "homepage": "https://x.com/ftwbiz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ftwbiz/enhance-dsh-plugin"
+  },
+  "bugs": {
+    "url": "https://github.com/ftwbiz/enhance-dsh-plugin/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "captions",
+    "text-to-speech",
+    "accessibility",
+    "ftwbiz"
+  ],
+  "type": "module",
+  "engines": {
+    "dsh": ">=0.2.2-rc.5",
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js",
+    "test": "node --test",
+    "build:index": "node scripts/build-index.mjs"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -15,6 +42,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
+    "LICENSE",
+    "PRIVACY.md",
     "icon.png"
   ],
   "dsh": {
@@ -29,14 +58,5 @@
         "@deepseek-ai/dsh-client-ui-chat"
       ]
     }
-  },
-  "author": "ftwbiz (https://x.com/ftwbiz)",
-  "homepage": "https://x.com/ftwbiz",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/ftwbiz/enhance-dsh-plugin"
-  },
-  "engines": {
-    "dsh": ">=0.2.2-rc.5"
   }
 }
