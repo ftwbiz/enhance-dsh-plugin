@@ -23,12 +23,12 @@
       },
       "versions": [
         {
-          "version": "1.7.2",
-          "publishTimestamp": 1797408931,
+          "version": "1.7.3",
+          "publishTimestamp": 1797417918,
           "source": {
             "type": "git",
             "url": "https://github.com/ftwbiz/enhance-dsh-plugin",
-            "commit": "3875a51032abff8f63d5f148d645c0b7476a289b"
+            "commit": "4bbac61b6e5da4061aeff5b8e915671ba2f1ba2f"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.5"
