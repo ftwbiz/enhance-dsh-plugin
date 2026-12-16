@@ -1,0 +1,42 @@
+{
+  "name": "@local/enhance-voice",
+  "version": "1.7.1",
+  "type": "module",
+  "description": "Big centered captions and voice for every DeepSeek Harness reply. By @ftwbiz on X.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.png"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "icon.png"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat"
+      ]
+    }
+  },
+  "author": "ftwbiz (https://x.com/ftwbiz)",
+  "homepage": "https://x.com/ftwbiz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ftwbiz/enhance-dsh-plugin"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5"
+  }
+}
