@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `AGENTS.md` with agent-safe installation, verification, and repository rules.
+
 ## [1.7.2] - 2026-12-16
 
 ### Added

@@ -101,6 +101,10 @@ npm run build:index
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the release steps and code standards.
 
+## Agent installation
+
+AI agents in a DeepSeek Harness session should follow [AGENTS.md](AGENTS.md). Use the plugin manager tool to install this folder as a local bundle. Do not edit profile files by hand. For a published install, add the market index above.
+
 ## License
 
 [MIT](LICENSE) (c) 2026 ftwbiz. Built for DeepSeek Harness. Follow updates on [X](https://x.com/ftwbiz).
