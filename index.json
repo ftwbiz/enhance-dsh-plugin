@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "title": {
+    "en": "FTW.BIZ Enhance"
+  },
+  "description": {
+    "en": "Plugins by @ftwbiz. Follow on X: https://x.com/ftwbiz"
+  },
+  "plugins": [
+    {
+      "name": "@local/enhance-voice",
+      "title": {
+        "en": "Enhance captions"
+      },
+      "description": {
+        "en": "Big centered captions and voice for every DeepSeek Harness reply. Highlighted words, auto-advance, voice picker, and a master on/off switch. By @ftwbiz on X."
+      },
+      "icon": "data:image/png;base64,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",
+      "author": "ftwbiz",
+      "homepage": "https://x.com/ftwbiz",
+      "repository": {
+        "url": "https://github.com/ftwbiz/enhance-dsh-plugin"
+      },
+      "versions": [
+        {
+          "version": "1.7.1",
+          "publishTimestamp": 1797408714,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/ftwbiz/enhance-dsh-plugin",
+            "commit": "fa7de7c5577f32b03e096bf8ed58981939dc2412"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5"
+          }
+        }
+      ]
+    }
+  ]
+}
