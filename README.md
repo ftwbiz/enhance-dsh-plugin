@@ -25,6 +25,7 @@
 - **Centered, square caption** - reading stays in one place, never tucked into a corner.
 - **Word-level highlight** - the word being spoken is underlined in amber.
 - **Any voice** - pick from every voice your system exposes, including the default British female voice.
+- **Voice that sticks** - remembers the voice by URI and name, preloads the list, waits for it at caption start, and labels it unavailable rather than silently switching.
 - **Read or skim** - Prev, Pause/Play, Next, and Exit buttons, plus arrow, space, and Escape shortcuts.
 - **Quiet when you need it** - the Enhance on/off switch in the composer dock turns everything off and remembers it.
 - **Private by design** - no network calls, no analytics, no accounts. Speech is generated locally by the system voice engine.
@@ -60,7 +61,7 @@ The index is validated by DSH when you add it. Every install asks for confirmati
 
 The plugin registers a client entry in the `conversation.chat.assistant-actions` slot and reads the final text of an assistant reply from the chat snapshot. It splits the reply into sentences, shows one at a time in a portal overlay, highlights the spoken word using speech boundary events, and falls back to a reading timer when a voice does not report boundaries.
 
-It also adds a master switch to `conversation.composer.dock`. Voice choice and enabled state are stored in `localStorage` under `enhance-voice-name` and `enhance-enabled`. No data leaves the machine.
+It also adds a master switch to `conversation.composer.dock`. Voice choice is stored in `localStorage` as `enhance-voice-v2` with the legacy `enhance-voice-name` key still read. The enabled state uses `enhance-enabled`. No data leaves the machine.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the technical walkthrough.
 
@@ -79,7 +80,7 @@ The host half of the bundle is a no-op. Rendering and speech run in the web clie
 - No network requests, telemetry, or third-party services.
 - All UI is built with React text nodes or `textContent`.
 - No `eval`, no `new Function`, no remote scripts.
-- `localStorage` holds only the selected voice name and the on/off preference.
+- `localStorage` holds the selected voice identity and the on/off preference. The plugin warms the voice list when it loads, then waits briefly for the chosen voice before speaking.
 - GitHub-hosted CI runs syntax checks, repository/index validation, static security checks, and CodeQL.
 
 Read [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md). Please report vulnerabilities privately through GitHub Security Advisories, not in a public issue.

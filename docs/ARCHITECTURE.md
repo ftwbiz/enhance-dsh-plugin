@@ -29,7 +29,7 @@ Auto-show is per session. The first latest reply seen when a session mounts is s
 
 ## Speech
 
-The plugin uses the web client's `window.speechSynthesis`. Each sentence becomes one `SpeechSynthesisUtterance`. Word highlighting listens to `onboundary`; if a voice never emits boundary events, a light timer advances the highlight at a reading pace. Preferred default voice order is Google UK English Female, Serena, Kate, Sonia, and other en-GB candidates; any installed voice can be chosen from the dropdown. The voice selection is shared across caption instances and persisted in `localStorage`.
+The plugin uses the web client's `window.speechSynthesis`. Each sentence becomes one `SpeechSynthesisUtterance`. Word highlighting listens to `onboundary`; if a voice never emits boundary events, a light timer advances the highlight at a reading pace. Preferred default voice order is Google UK English Female, Serena, Kate, Sonia, and other en-GB candidates; any installed voice can be chosen from the dropdown. The voice list is warmed at plugin activation and refreshed on `voiceschanged`. The choice is stored in `localStorage` as `enhance-voice-v2` with a legacy `enhance-voice-name` fallback. The plugin matches by voice URI, exact name, case-insensitive name, and close names, waits briefly for the chosen voice at caption start, and restarts the current sentence when the selection changes. If the voice is genuinely unavailable the dropdown labels it as unavailable instead of silently substituting another voice.
 
 Before speaking, text is reduced to letters, numbers, spaces, and apostrophes, so punctuation is not read out. The displayed caption keeps the original punctuation.
 
@@ -44,7 +44,7 @@ Before speaking, text is reduced to letters, numbers, spaces, and apostrophes, s
 
 - The client bundle contains no `fetch`, `XMLHttpRequest`, `WebSocket`, or remote script loading.
 - UI text is inserted through React text nodes. There is no `innerHTML`, `eval`, or `new Function`.
-- Only two values are stored locally: `enhance-voice-name` and `enhance-enabled`.
+- Locally stored values are the voice identity (`enhance-voice-v2`, with legacy `enhance-voice-name`) and `enhance-enabled`.
 - The host entry performs no I/O.
 
 ## Repository automation

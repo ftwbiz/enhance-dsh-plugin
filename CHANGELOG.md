@@ -4,9 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-16
+
 ### Added
 
 - `AGENTS.md` with agent-safe installation, verification, and repository rules.
+
+### Fixed
+
+- Voice choice no longer falls back to the British default when the voice list is late or a name lookup misses. The choice is stored by voice URI plus name, the list is preloaded, and the caption waits briefly for the chosen voice.
+- Selecting a voice restarts the current sentence in that voice, and the dropdown shows an unavailable voice instead of silently losing the selection.
 
 ## [1.7.2] - 2026-12-16
 

@@ -33,11 +33,78 @@ window.__ModuleLoader__.load({
     function getCap() { return ctrl.state; }
 
     // ---- shared selected voice ----
+    function voiceKey(v) {
+      if (!v) return '';
+      try { return v.voiceURI || v.name || ''; } catch (e) { return v.name || ''; }
+    }
+    function voiceRef(v) {
+      if (!v) return null;
+      return {
+        uri: v.voiceURI || null,
+        name: v.name || null,
+        lang: v.lang || null,
+      };
+    }
+    function normVoice(s) { return String(s || '').toLowerCase(); }
+    function findVoice(vs, stored) {
+      if (!vs || !vs.length || !stored) return null;
+      var i;
+      if (stored.uri) {
+        for (i = 0; i < vs.length; i++) if (vs[i].voiceURI === stored.uri) return vs[i];
+        for (i = 0; i < vs.length; i++) if (normVoice(vs[i].voiceURI) === normVoice(stored.uri)) return vs[i];
+      }
+      if (stored.name) {
+        for (i = 0; i < vs.length; i++) if (vs[i].name === stored.name) return vs[i];
+        for (i = 0; i < vs.length; i++) if (normVoice(vs[i].name) === normVoice(stored.name)) return vs[i];
+        var sn = normVoice(stored.name);
+        for (i = 0; i < vs.length; i++) {
+          var vn = normVoice(vs[i].name);
+          if (stored.lang && vs[i].lang && normVoice(vs[i].lang) !== normVoice(stored.lang)) continue;
+          if (vn && (vn.indexOf(sn + ' ') === 0 || vn.indexOf(sn + '(') === 0 || vn.indexOf(sn + '-') === 0)) return vs[i];
+        }
+      }
+      return null;
+    }
+    function readStoredVoice() {
+      try {
+        var raw = localStorage.getItem('enhance-voice-v2');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && (parsed.uri || parsed.name)) {
+            return { uri: parsed.uri || null, name: parsed.name || null, lang: parsed.lang || null };
+          }
+        }
+      } catch (e) {}
+      try {
+        var legacy = localStorage.getItem('enhance-voice-name');
+        if (legacy) return { uri: null, name: legacy, lang: null };
+      } catch (e) {}
+      return null;
+    }
+    function persistVoice(voice) {
+      try {
+        if (voice) {
+          localStorage.setItem('enhance-voice-v2', JSON.stringify(voice));
+          if (voice.name) localStorage.setItem('enhance-voice-name', voice.name);
+        } else {
+          localStorage.removeItem('enhance-voice-v2');
+          localStorage.removeItem('enhance-voice-name');
+        }
+      } catch (e) {}
+    }
     var voiceStore = {
-      name: null,
+      voice: null,
+      voiceObj: null,
       listeners: new Set(),
-      set: function (n) {
-        this.name = n || null;
+      set: function (voice, voiceObj) {
+        this.voice = voice || null;
+        this.voiceObj = voiceObj || null;
+        persistVoice(this.voice);
+        this.listeners.forEach(function (fn) { try { fn(); } catch (e) {} });
+      },
+      sync: function (voice) {
+        this.voice = voice || null;
+        this.voiceObj = null;
         this.listeners.forEach(function (fn) { try { fn(); } catch (e) {} });
       },
       subscribe: function (fn) {
@@ -46,9 +113,37 @@ window.__ModuleLoader__.load({
         return function () { self.listeners.delete(fn); };
       },
     };
-    try { voiceStore.name = localStorage.getItem('enhance-voice-name') || null; } catch (e) {}
+    voiceStore.voice = readStoredVoice();
     function subscribeVoice(fn) { return voiceStore.subscribe(fn); }
-    function getVoiceSnapshot() { return voiceStore.name; }
+    function getVoiceSnapshot() { return voiceStore.voice; }
+    try {
+      window.addEventListener('storage', function (e) {
+        if (e.key === 'enhance-voice-v2' || e.key === 'enhance-voice-name') {
+          voiceStore.sync(readStoredVoice());
+        }
+      });
+    } catch (e) {}
+
+    // Warm the voice list so every caption can use the saved voice immediately.
+    var voicesCache = [];
+    function refreshVoices() {
+      try {
+        if (!window.speechSynthesis) return voicesCache;
+        var got = speechSynthesis.getVoices();
+        if (got && got.length) {
+          voicesCache = Array.prototype.slice.call(got);
+          if (voiceStore.voice && !voiceStore.voiceObj) {
+            var found = findVoice(voicesCache, voiceStore.voice);
+            if (found) voiceStore.voiceObj = found;
+          }
+        }
+      } catch (e) {}
+      return voicesCache;
+    }
+    try {
+      if (window.speechSynthesis) speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+    } catch (e) {}
+    refreshVoices();
 
     var enabledStore = {
       state: true,
@@ -83,12 +178,13 @@ window.__ModuleLoader__.load({
 
     function pickVoice() {
       try {
-        var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-        if (voiceStore.name) {
-          for (var k = 0; k < vs.length; k++) {
-            if (vs[k].name === voiceStore.name) return vs[k];
-          }
+        var vs = refreshVoices();
+        if (voiceStore.voice) {
+          var chosen = findVoice(vs, voiceStore.voice);
+          if (chosen) return chosen;
+          if (voiceStore.voiceObj) return voiceStore.voiceObj;
         }
+        if (!vs || !vs.length) return null;
         var prefs = ['Google UK English Female', 'Serena', 'Kate', 'Sonia', 'Libby', 'Maisie', 'Martha', 'Hazel', 'Alice', 'Ava', 'Zoe'];
         for (var p = 0; p < prefs.length; p++) {
           for (var i = 0; i < vs.length; i++) {
@@ -100,6 +196,48 @@ window.__ModuleLoader__.load({
         }
       } catch (e) {}
       return null;
+    }
+
+    function chosenVoiceLoaded() {
+      if (!voiceStore.voice) return true;
+      if (voiceStore.voiceObj) return true;
+      var vs = refreshVoices();
+      if (findVoice(vs, voiceStore.voice)) return true;
+      return false;
+    }
+
+    function waitForVoices(myToken, go) {
+      if (chosenVoiceLoaded()) { go(); return; }
+      var dead = false;
+      var timerId = 0;
+      function cleanup() {
+        dead = true;
+        if (timerId) { clearTimeout(timerId); timerId = 0; }
+        try { speechSynthesis.removeEventListener('voiceschanged', onChanged); } catch (e) {}
+      }
+      function finish() {
+        if (dead) return;
+        cleanup();
+        if (myToken === token) go();
+      }
+      function onChanged() {
+        if (dead) return;
+        if (myToken !== token) { cleanup(); return; }
+        refreshVoices();
+        if (chosenVoiceLoaded()) finish();
+      }
+      try { speechSynthesis.addEventListener('voiceschanged', onChanged); } catch (e) {}
+      timerId = setTimeout(finish, 1200);
+      if (chosenVoiceLoaded()) finish();
+    }
+
+    function restartCurrentSentence() {
+      if (!ctrl.state.visible || paused) return;
+      token++;
+      clearTimer();
+      if (hlTimer) { clearInterval(hlTimer); hlTimer = 0; }
+      cancelSpeech();
+      speakCurrent();
     }
 
     function plainText(md) {
@@ -213,8 +351,11 @@ window.__ModuleLoader__.load({
       sentences = splitSentences(plainText(text));
       currentIndex = 0;
       if (!sentences.length) { stopShow(); return; }
+      var myToken = token;
       ctrl.set({ id: messageId, visible: true, sentence: sentences[0], index: 0, total: sentences.length, paused: false, highlight: -1 });
-      speakCurrent();
+      waitForVoices(myToken, function () {
+        if (myToken === token) speakCurrent();
+      });
     }
 
     function togglePause() {
@@ -308,12 +449,12 @@ window.__ModuleLoader__.load({
     var autoLast = new Map();
 
     function VoiceSelect() {
-      var vstate = React.useState([]);
+      var vstate = React.useState(function () { return refreshVoices().slice(); });
       var voices = vstate[0], setVoices = vstate[1];
-      var name = React.useSyncExternalStore(subscribeVoice, getVoiceSnapshot) || '';
+      var selected = React.useSyncExternalStore(subscribeVoice, getVoiceSnapshot);
       React.useEffect(function () {
         function load() {
-          try { var vs = window.speechSynthesis ? speechSynthesis.getVoices() : []; setVoices(vs.slice()); } catch (e) {}
+          setVoices(refreshVoices().slice());
         }
         load();
         try { speechSynthesis.addEventListener('voiceschanged', load); } catch (e) {}
@@ -321,21 +462,28 @@ window.__ModuleLoader__.load({
       }, []);
       function onChange(e) {
         var val = e.target.value;
-        voiceStore.set(val || null);
-        try {
-          if (val) localStorage.setItem('enhance-voice-name', val);
-          else localStorage.removeItem('enhance-voice-name');
-        } catch (err) {}
+        var picked = null;
+        for (var i = 0; i < voices.length; i++) {
+          if (voiceKey(voices[i]) === val) { picked = voices[i]; break; }
+        }
+        if (!picked && val) return;
+        voiceStore.set(picked ? voiceRef(picked) : null, picked);
+        if (ctrl.state.visible) restartCurrentSentence();
       }
+      var matched = findVoice(voices, selected);
+      var value = matched ? voiceKey(matched) : (selected ? (selected.uri || selected.name || '') : '');
       var opts = [h('option', { key: '__default', value: '' }, 'Default (British female)')];
       for (var i = 0; i < voices.length; i++) {
         var v = voices[i];
-        opts.push(h('option', { key: 'v' + i, value: v.name }, v.name + ' (' + (v.lang || '?') + ')'));
+        opts.push(h('option', { key: 'v' + i, value: voiceKey(v) }, v.name + ' (' + (v.lang || '?') + ')'));
+      }
+      if (selected && voices.length > 0 && !matched) {
+        opts.push(h('option', { key: '__missing', value: selected.uri || selected.name || '__missing', disabled: true }, (selected.name || selected.uri || 'Voice') + ' (unavailable)'));
       }
       return h('select', {
-        value: name,
+        value: value,
         onChange: onChange,
-        title: 'Voice',
+        title: selected && voices.length > 0 && !matched ? 'Voice unavailable' : 'Voice',
         'aria-label': 'Voice',
         style: {
           pointerEvents: 'auto', cursor: 'pointer', maxWidth: '190px',
